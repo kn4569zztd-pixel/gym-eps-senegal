@@ -1,0 +1,16 @@
+GYM EPS SENEGAL — VERSION TEST PWA 0.2
+
+Pour tester sur iPhone 15 Pro Max :
+1. Publier le contenu de ce dossier sur un hébergement HTTPS.
+2. Ouvrir l'adresse HTTPS dans Safari sur l'iPhone.
+3. Toucher Partager puis « Sur l’écran d’accueil » et Ajouter.
+4. Ouvrir l'icône Gym EPS depuis l'écran d'accueil.
+5. Après un premier chargement complet en ligne, couper Internet et vérifier la réouverture.
+
+IMPORTANT
+- Prototype de test, pas une application publiée sur App Store ou Google Play.
+- Connexion simulée : ne saisissez aucun vrai mot de passe.
+- Données conservées localement sur l'appareil.
+- Pas encore de comptes réels, serveur, sauvegarde cloud, paiement Premium ni synchronisation multi-appareils.
+- Les barèmes doivent être validés avant utilisation pédagogique officielle.
+- Les fichiers sont prêts à être publiés à la racine d'un hébergement HTTPS.
