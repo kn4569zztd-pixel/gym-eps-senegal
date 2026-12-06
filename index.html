@@ -28,6 +28,29 @@ function demoLogin(){document.getElementById('login').classList.add('hidden');do
 function page(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');else document.querySelector(`[data-page="${id}"]`)?.classList.add('active');renderAll()}
 function addClass(){let name=className.value.trim(),schoolName=school.value.trim();if(!name){alert('Indiquez le nom de la classe.');return}data.classes.push({id:Date.now(),name,school:schoolName});className.value='';school.value='';persist()}
 function addStudent(){let cl=+studentClass.value;if(!cl){alert('Créez ou sélectionnez une classe.');return}if(!first.value.trim()||!last.value.trim()){alert('Saisissez le prénom et le nom.');return}data.students.push({id:Date.now(),classId:cl,first:first.value.trim(),last:last.value.trim(),sex:sex.value});first.value='';last.value='';persist()}
+
+function editStudent(id){
+ let s=data.students.find(x=>x.id===id);
+ if(!s)return;
+ let firstName=prompt('Modifier le prénom :',s.first);
+ if(firstName===null)return;
+ let lastName=prompt('Modifier le nom :',s.last);
+ if(lastName===null)return;
+ if(!firstName.trim()||!lastName.trim()){
+  alert('Le prénom et le nom sont obligatoires.');
+  return;
+ }
+ s.first=firstName.trim();
+ s.last=lastName.trim();
+ persist();
+}
+function deleteStudent(id){
+ let s=data.students.find(x=>x.id===id);
+ if(!s)return;
+ if(!confirm('Voulez-vous vraiment supprimer '+s.first+' '+s.last+' de la liste ? Les anciennes évaluations seront conservées.'))return;
+ data.students=data.students.filter(x=>x.id!==id);
+ persist();
+}
 function renderAll(){classList.innerHTML=data.classes.length?'<table class="table"><tr><th>Classe</th><th>Établissement</th><th>Élèves</th></tr>'+data.classes.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.school)}</td><td>${data.students.filter(s=>s.classId===c.id).length}</td></tr>`).join('')+'</table>':'<p class="muted">Aucune classe créée.</p>';studentClass.innerHTML=data.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');studentList.innerHTML=data.students.length?'<table class="table"><tr><th>Élève</th><th>Classe</th><th>Sexe</th></tr>'+data.students.map(s=>`<tr><td>${esc(s.first)} ${esc(s.last)}</td><td>${esc(data.classes.find(c=>c.id===s.classId)?.name||'')}</td><td>${s.sex}</td></tr>`).join('')+'</table>':'<p class="muted">Aucun élève enregistré.</p>';evalStudent.innerHTML=data.students.map(s=>`<option value="${s.id}">${esc(s.first)} ${esc(s.last)}</option>`).join('');renderReq();renderResults()}
 function renderReq(){let g=evalSex.value;let req=g==='F'?['ATR','Souplesse ou maintien','Série gymnique','Deux acrobaties de sens différent']:['NA','RAv','RAr/L','ATR'];requirements.innerHTML=req.map((r,i)=>`<label class="check"><input type="checkbox" class="req" value="${i}"> Exigence ${i+1} : ${r} (0,8 pt)</label>`).join('')}
 function num(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
