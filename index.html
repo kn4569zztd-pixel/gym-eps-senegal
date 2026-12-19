@@ -11,7 +11,14 @@ PEPS - Lycée Lamine Guèye<small>L'évaluation EPS simplifiée</small></div><sm
 <div class="card hero"><div class="row between"><div><h1>Bonjour, enseignant 👋</h1><div class="muted">Votre espace de travail EPS</div></div><span class="pill">Mode local</span></div></div>
 <div class="nav"><button class="active" data-page="home" onclick="page('home',this)">Accueil</button><button data-page="classes" onclick="page('classes',this)">Classes & élèves</button><button data-page="evaluation" onclick="page('evaluation',this)">Évaluation</button><button data-page="results" onclick="page('results',this)">Résultats</button></div>
 <section id="home" class="page"><div class="grid"><button class="tile" onclick="page('classes')"><span>👥</span><strong>Mes classes</strong><small class="muted">Créer et gérer les élèves</small></button><button class="tile" onclick="page('evaluation')"><span>🧮</span><strong>Nouvelle évaluation</strong><small class="muted">Calcul automatique des notes</small></button><button class="tile" onclick="page('results')"><span>📊</span><strong>Résultats</strong><small class="muted">Consulter les évaluations</small></button><button class="tile" onclick="exportCSV()"><span>📁</span><strong>Exporter</strong><small class="muted">Télécharger les résultats CSV</small></button></div><div class="card" style="margin-top:16px"><h3 class="section-title">Activités EPS</h3><div class="grid"><div>🤸 Gymnastique<br><small class="muted">Module initial</small></div><div>🏃 Athlétisme<br><small class="muted">À intégrer</small></div><div>🏀 Sports collectifs<br><small class="muted">À intégrer</small></div><div>➕ Autres activités<br><small class="muted">Selon les barèmes validés</small></div></div></div><div class="notice">Mode hors connexion : après la première ouverture en ligne et l’installation sur l’écran d’accueil, l’application peut être relancée hors connexion. Les données restent sur cet appareil. La sauvegarde cloud automatique sera ajoutée dans une prochaine version.</div></section>
-<section id="classes" class="page hidden"><div class="card"><h2 class="section-title">Gestion des classes</h2><div class="row"><div class="field"><label>Nom de la classe</label><input id="className" placeholder="Ex. Terminale S2"></div><div class="field"><label>Établissement</label><input id="school" placeholder="Nom de l'établissement"></div><button onclick="addClass()">Ajouter</button></div><div id="classList"></div></div><div class="card"><h3 class="section-title">Ajouter un élève</h3><div class="row"><div class="field"><label>Classe</label><select id="studentClass"></select></div><div class="field"><label>Prénom</label><input id="first" placeholder="Prénom"></div><div class="field"><label>Nom</label><input id="last" placeholder="Nom"></div><div class="field"><label>Sexe</label><select id="sex"><option value="F">Fille</option><option value="G">Garçon</option></select></div><button onclick="addStudent()">Ajouter élève</button></div><div id="studentList"></div></div></section>
+<section id="classes" class="page hidden"><div class="card"><h2 class="section-title">Gestion des classes</h2><div class="row"><div class="field"><label>Nom de la classe</label><input id="className" placeholder="Ex. Terminale S2"></div><div class="field"><label>Établissement</label><input id="school" placeholder="Nom de l'établissement"></div><button onclick="addClass()">Ajouter</button></div><div id="classList"></div></div><div class="card"><h3 class="section-title">Ajouter un élève</h3><div class="row"><div class="field"><label>Classe</label><select id="studentClass"></select></div><div class="field"><label>Prénom</label><input id="first" placeholder="Prénom"></div><div class="field"><label>Nom</label><input id="last" placeholder="Nom"></div><div class="field"><label>Sexe</label><select id="sex"><option value="F">Fille</option><option value="G">Garçon</option></select></div><button onclick="addStudent()">Ajouter élève</button></div><div id="studentList"></div<div class="card" style="margin-top:16px">
+<h3>Importation rapide des élèves</h3>
+<p>Sélectionnez un fichier Excel ou CSV contenant les élèves.</p>
+<input type="file" id="studentImportFile" accept=".xlsx,.xls,.csv">
+<button onclick="previewStudentImport()">Lire la liste des élèves</button>
+<div id="studentImportPreview"></div>
+</div>
+div></section>
 <section id="evaluation" class="page hidden"><div class="card"><h2 class="section-title">Évaluation de gymnastique</h2><div class="row"><div class="field"><label>Élève</label><select id="evalStudent"></select></div><div class="field"><label>Sexe</label><select id="evalSex" onchange="renderReq()"><option value="F">Fille</option><option value="G">Garçon</option></select></div><div class="field"><label>Durée (secondes)</label><input id="duration" type="number" min="0" placeholder="Ex. 45"></div></div></div>
 <div class="card"><h3 class="section-title">A. Difficulté — 7 meilleurs éléments</h3><p class="muted">Saisir le nombre d'éléments réalisés dans chaque catégorie.</p><div class="grid"><div class="field"><label>A — 0,40 point</label><input id="a" type="number" min="0" value="0"></div><div class="field"><label>B — 0,60 point</label><input id="b" type="number" min="0" value="0"></div><div class="field"><label>C — 0,80 point</label><input id="c" type="number" min="0" value="0"></div><div class="field"><label>D — 1 point</label><input id="d" type="number" min="0" value="0"></div></div><div class="muted" id="diffInfo">Les 7 meilleurs éléments sont retenus, priorité D, C, B, A.</div></div>
 <div class="card"><h3 class="section-title">B. Combinaison — /4</h3><div id="requirements"></div><label>Impression générale (0,2 à 0,8)</label><select id="impression"><option value="0.2">0,2</option><option value="0.4">0,4</option><option value="0.6">0,6</option><option value="0.8">0,8</option></select></div>
@@ -28,8 +35,60 @@ function demoLogin(){document.getElementById('login').classList.add('hidden');do
 function page(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');else document.querySelector(`[data-page="${id}"]`)?.classList.add('active');renderAll()}
 function addClass(){let name=className.value.trim(),schoolName=school.value.trim();if(!name){alert('Indiquez le nom de la classe.');return}data.classes.push({id:Date.now(),name,school:schoolName});className.value='';school.value='';persist()}
 function addStudent(){let cl=+studentClass.value;if(!cl){alert('Créez ou sélectionnez une classe.');return}if(!first.value.trim()||!last.value.trim()){alert('Saisissez le prénom et le nom.');return}data.students.push({id:Date.now(),classId:cl,first:first.value.trim(),last:last.value.trim(),sex:sex.value});first.value='';last.value='';persist()}
+async function previewStudentImport(){
+ const file=document.getElementById('studentImportFile').files[0];
+ const box=document.getElementById('studentImportPreview');
+ const cl=+studentClass.value;
 
-function editStudent(id){
+ if(!file){alert('Choisissez un fichier Excel ou CSV.');return}
+ if(!cl){alert('Sélectionnez d’abord une classe.');return}
+
+ let rows=[];
+ try{
+  if(file.name.match(/\.csv$/i)){
+   const txt=await file.text();
+   rows=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(/[;,]/).map(v=>v.trim().replace(/^"|"$/g,'')));
+  }else{
+   if(!window.XLSX){
+    await new Promise((resolve,reject)=>{
+     const s=document.createElement('script');
+     s.src='https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js';
+     s.onload=resolve;
+     s.onerror=reject;
+     document.head.appendChild(s);
+    });
+   }
+   const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+   rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  }
+
+  const start=/prénom|prenom|first/i.test(rows[0]?.join(' '))?1:0;
+  const students=rows.slice(start).filter(r=>r[0]&&r[1]).map(r=>({
+   first:String(r[0]).trim(),
+   last:String(r[1]).trim(),
+   sex:String(r[2]||'G').toUpperCase().startsWith('F')?'F':'G'
+  }));
+
+  if(!students.length){alert('Aucun élève trouvé.');return}
+
+  box.innerHTML='<p><b>'+students.length+' élèves détectés.</b></p><button onclick="confirmStudentImport()">Confirmer l’importation</button>';
+  window.pendingStudents=students;
+ }catch(e){
+  alert('Erreur de lecture du fichier. Vérifiez le format.');
+ }
+}
+
+function confirmStudentImport(){
+ if(!window.pendingStudents?.length)return;
+ const cl=+studentClass.value;
+ window.pendingStudents.forEach(s=>{
+  data.students.push({...s,id:Date.now()+Math.random(),classId:cl});
+ });
+ window.pendingStudents=[];
+ persist();
+ document.getElementById('studentImportPreview').innerHTML='<p>Importation terminée.</p>';
+ alert('Importation des élèves réussie !');
+}function editStudent(id){
  let s=data.students.find(x=>String(x.id)===String(id));
  if(!s)return;
  let firstName=prompt('Modifier le prénom :',s.first);
