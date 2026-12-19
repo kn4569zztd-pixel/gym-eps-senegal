@@ -18,7 +18,7 @@ PEPS - Lycée Lamine Guèye<small>L'évaluation EPS simplifiée</small></div><sm
 <button onclick="previewStudentImport()">Lire la liste des élèves</button>
 <div id="studentImportPreview"></div>
 </div>
-div></section>
+</div></section>
 <section id="evaluation" class="page hidden"><div class="card"><h2 class="section-title">Évaluation de gymnastique</h2><div class="row"><div class="field"><label>Élève</label><select id="evalStudent"></select></div><div class="field"><label>Sexe</label><select id="evalSex" onchange="renderReq()"><option value="F">Fille</option><option value="G">Garçon</option></select></div><div class="field"><label>Durée (secondes)</label><input id="duration" type="number" min="0" placeholder="Ex. 45"></div></div></div>
 <div class="card"><h3 class="section-title">A. Difficulté — 7 meilleurs éléments</h3><p class="muted">Saisir le nombre d'éléments réalisés dans chaque catégorie.</p><div class="grid"><div class="field"><label>A — 0,40 point</label><input id="a" type="number" min="0" value="0"></div><div class="field"><label>B — 0,60 point</label><input id="b" type="number" min="0" value="0"></div><div class="field"><label>C — 0,80 point</label><input id="c" type="number" min="0" value="0"></div><div class="field"><label>D — 1 point</label><input id="d" type="number" min="0" value="0"></div></div><div class="muted" id="diffInfo">Les 7 meilleurs éléments sont retenus, priorité D, C, B, A.</div></div>
 <div class="card"><h3 class="section-title">B. Combinaison — /4</h3><div id="requirements"></div><label>Impression générale (0,2 à 0,8)</label><select id="impression"><option value="0.2">0,2</option><option value="0.4">0,4</option><option value="0.6">0,6</option><option value="0.8">0,8</option></select></div>
