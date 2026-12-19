@@ -8,7 +8,7 @@ PEPS - Lycée Lamine Guèye<small>L'évaluation EPS simplifiée</small></div><sm
 <main>
 <section id="login" class="card" style="max-width:460px;margin:45px auto"><h2>Bienvenue</h2><p class="muted">Connectez-vous pour accéder à votre espace enseignant.</p><p class="notice">Sur iPhone : ouvrez cette application dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».</p><label>Adresse e-mail ou téléphone</label><input id="identity" placeholder="ex. professeur@email.com ou 77…"><label>Mot de passe</label><input id="password" type="password" placeholder="Mot de passe"><div class="row" style="margin-top:15px"><button onclick="login()">Se connecter</button><button class="secondary" onclick="demoLogin()">Découvrir la maquette</button></div><p class="muted" style="font-size:12px">Version de test : la connexion est simulée. N’utilisez pas de vrai mot de passe ni de données personnelles sensibles. Les comptes sécurisés et la synchronisation cloud ne sont pas encore activés.</p></section>
 <section id="app" class="hidden">
-<div class="card hero"><div class="row between"><div><h1>Bonjour, enseignant 👋</h1><div class="muted">Votre espace de travail EPS</div></div><span class="pill">Mode local</span></div></div>
+<div class="card hero"><div class="row between"><ƒdiv><h1>Bonjour, enseignant 👋</h1><div class="muted">Votre espace de travail EPS</div></div><span class="pill">Mode local</span></div></div>
 <div class="nav"><button class="active" data-page="home" onclick="page('home',this)">Accueil</button><button data-page="classes" onclick="page('classes',this)">Classes & élèves</button><button data-page="evaluation" onclick="page('evaluation',this)">Évaluation</button><button data-page="results" onclick="page('results',this)">Résultats</button></div>
 <section id="home" class="page"><div class="grid"><button class="tile" onclick="page('classes')"><span>👥</span><strong>Mes classes</strong><small class="muted">Créer et gérer les élèves</small></button><button class="tile" onclick="page('evaluation')"><span>🧮</span><strong>Nouvelle évaluation</strong><small class="muted">Calcul automatique des notes</small></button><button class="tile" onclick="page('results')"><span>📊</span><strong>Résultats</strong><small class="muted">Consulter les évaluations</small></button><button class="tile" onclick="exportCSV()"><span>📁</span><strong>Exporter</strong><small class="muted">Télécharger les résultats CSV</small></button></div><div class="card" style="margin-top:16px"><h3 class="section-title">Activités EPS</h3><div class="grid"><div>🤸 Gymnastique<br><small class="muted">Module initial</small></div><div>🏃 Athlétisme<br><small class="muted">À intégrer</small></div><div>🏀 Sports collectifs<br><small class="muted">À intégrer</small></div><div>➕ Autres activités<br><small class="muted">Selon les barèmes validés</small></div></div></div><div class="notice">Mode hors connexion : après la première ouverture en ligne et l’installation sur l’écran d’accueil, l’application peut être relancée hors connexion. Les données restent sur cet appareil. La sauvegarde cloud automatique sera ajoutée dans une prochaine version.</div></section>
 <section id="classes" class="page hidden"><div class="card"><h2 class="section-title">Gestion des classes</h2><div class="row"><div class="field"><label>Nom de la classe</label><input id="className" placeholder="Ex. Terminale S2"></div><div class="field"><label>Établissement</label><input id="school" placeholder="Nom de l'établissement"></div><button onclick="addClass()">Ajouter</button></div><div id="classList"></div></div><div class="card"><h3 class="section-title">Ajouter un élève</h3><div class="row"><div class="field"><label>Classe</label><select id="studentClass"></select></div><div class="field"><label>Prénom</label><input id="first" placeholder="Prénom"></div><div class="field"><label>Nom</label><input id="last" placeholder="Nom"></div><div class="field"><label>Sexe</label><select id="sex"><option value="F">Fille</option><option value="G">Garçon</option></select></div><button onclick="addStudent()">Ajouter élève</button></div><div id="studentList"></div<div class="card" style="margin-top:16px">
@@ -17,6 +17,16 @@ PEPS - Lycée Lamine Guèye<small>L'évaluation EPS simplifiée</small></div><sm
 <input type="file" id="studentImportFile" accept=".xlsx,.xls,.csv">
 <button onclick="previewStudentImport()">Lire la liste des élèves</button>
 <div id="studentImportPreview"></div>
+<h3>Copier-coller une liste d'élèves</h3>
+<textarea id="studentPasteText" rows="6" placeholder="Prénom Nom
+Mamadou Diallo
+Fatou Ndiaye"></textarea>
+<button onclick="previewPastedStudents()">Lire les noms copiés</button>
+
+<h3>Importer une photo de la liste</h3>
+<input type="file" id="studentPhotoFile" accept="image/*">
+<button onclick="readStudentPhoto()">Reconnaître les noms sur la photo</button>
+<div id="studentPhotoPreview"></div>
 </div>
 </div></section>
 <section id="evaluation" class="page hidden"><div class="card"><h2 class="section-title">Évaluation de gymnastique</h2><div class="row"><div class="field"><label>Élève</label><select id="evalStudent"></select></div><div class="field"><label>Sexe</label><select id="evalSex" onchange="renderReq()"><option value="F">Fille</option><option value="G">Garçon</option></select></div><div class="field"><label>Durée (secondes)</label><input id="duration" type="number" min="0" placeholder="Ex. 45"></div></div></div>
@@ -77,8 +87,24 @@ async function previewStudentImport(){
   alert('Erreur de lecture du fichier. Vérifiez le format.');
  }
 }
+function previewPastedStudents(){
+const txt=document.getElementById('studentPasteText').value.trim();
+if(!txt){alert('Collez d’abord les noms.');return;}
+const rows=txt.split(/\r?\n/).filter(x=>x.trim());
+const students=rows.map(x=>{
+const p=x.trim().split(/\s+/);
+return {first:p[0],last:p.slice(1).join(' '),sex:'G'};
+}).filter(x=>x.first&&x.last);
+if(!students.length){alert('Aucun nom valide.');return;}
+window.pendingStudents=students;
+document.getElementById('studentImportPreview').innerHTML=
+'<b>'+students.length+' élèves détectés.</b> <button onclick="confirmStudentImport()">Confirmer l’importation</button>';
+}
 
-function confirmStudentImport(){
+async function readStudentPhoto(){
+alert('La lecture automatique des photos sera configurée ensuite.');
+}
+ function confirmStudentImport(){
  if(!window.pendingStudents?.length)return;
  const cl=+studentClass.value;
  window.pendingStudents.forEach(s=>{
